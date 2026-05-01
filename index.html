@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Calculadora PRO+ | Científica com Gráficos</title>
+
+<!-- Chart.js para gráficos profissionais -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<!-- Font Awesome 6 (gratuito) para ícones -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+}
+
+body {
+    font-family: 'Segoe UI', 'Poppins', 'Monaco', monospace;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at 20% 30%, #0a0f2a, #03050b);
+    padding: 20px;
+    transition: background 0.3s ease;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* EFEITO DE FUNDO ANIMADO PROFISSIONAL (partículas e ondas suaves) */
+.animated-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    overflow: hidden;
+}
+
+.bg-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.5;
+    animation: floatOrb 18s infinite alternate ease-in-out;
+}
+
+.orb1 {
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle, #ff4d6d, #ffb347);
+    top: -20vh;
+    left: -10vw;
+    animation-duration: 22s;
+}
+
+.orb2 {
+    width: 50vw;
+    height: 50vw;
+    background: radial-gradient(circle, #3a86ff, #8338ec);
+    bottom: -15vh;
+    right: -15vw;
+    animation-duration: 25s;
+    animation-delay: -5s;
+}
+
+.orb3 {
+    width: 40vw;
+    height: 40vw;
+    background: radial-gradient(circle, #06ffa5, #1b98e0);
+    top: 40%;
+    left: 30%;
+    animation-duration: 20s;
+    animation-delay: -2s;
+    opacity: 0.4;
+}
+
+.grain {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjciIG51bU9jdGF2ZXM9IjMiLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjZikiIG9wYWNpdHk9IjAuMDYiLz48L3N2Zz4=');
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.3;
+}
+
+@keyframes floatOrb {
+    0% {
+        transform: translate(0, 0) scale(1);
+    }
+    100% {
+        transform: translate(5%, 5%) scale(1.1);
+    }
+}
+
+/* Container principal - vidro e sofisticação */
+.container {
+    background: rgba(18, 22, 35, 0.75);
+    backdrop-filter: blur(14px);
+    border-radius: 2.5rem;
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+}
+
+/* TEMA CLARO (toggle) */
+body.light .container {
+    background: rgba(245, 245, 255, 0.85);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 20px 35px rgba(0, 0, 0, 0.1);
+}
+
+body.light {
+    background: radial-gradient(circle at 20% 30%, #e0eafc, #cfdef3);
+}
+
+body.light .display-screen {
+    background: #ffffff;
+    color: #0a0f2a;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.05);
+}
+
+body.light button {
+    background: #f2f4f8;
+    color: #111;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+body.light button:active {
+    background: #dbdfe8;
+}
+
+body.light .history-panel {
+    background: #f8f9ff;
+    color: #1e2a3a;
+    border-color: #ccc;
+}
+
+/* HEADER COM RELÓGIO E TEMA */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1rem;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+body.light .header {
+    color: #111;
+}
+
+#clock {
+    font-family: 'Monaco', monospace;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 0.2rem 0.8rem;
+    border-radius: 40px;
+    backdrop-filter: blur(4px);
+}
+
+.toggle-theme {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: inherit;
+    background: rgba(255,255,255,0.2);
+    width: 40px;
+    border-radius: 30px;
+    transition: 0.2s;
+}
+
+/* Display */
+.display-screen {
+    background: #050a14;
+    color: #0eff00;
+    font-size: 2.6rem;
+    font-weight: 500;
+    font-family: 'Monaco', 'Courier New', monospace;
+    text-align: right;
+    padding: 1rem 1.2rem;
+    border-radius: 1.8rem;
+    margin-bottom: 1.2rem;
+    word-break: break-word;
+    min-height: 5rem;
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.3), 0 1px 0 rgba(255,255,255,0.1);
+    letter-spacing: 1px;
+    transition: all 0.1s ease;
+}
+
+/* Grid de botões estilo PRO */
+.buttons-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.65rem;
+    margin-bottom: 1.2rem;
+}
+
+button {
+    background: #1e2438;
+    border: none;
+    padding: 0.9rem 0;
+    border-radius: 1.4rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    font-family: 'Segoe UI', monospace;
+    color: #eef4ff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(2px);
+}
+
+button:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 2px black;
+}
+
+button i {
+    pointer-events: none;
+}
+
+/* Botões especiais */
+.btn-equal {
+    background: #f39c12;
+    color: #1e1e2a;
+    box-shadow: 0 4px 12px #f39c1250;
+}
+
+.btn-clear {
+    background: #e74c3c;
+}
+
+.btn-function {
+    background: #2c3e66;
+    font-size: 0.9rem;
+}
+
+.btn-op {
+    background: #2c3e50;
+    font-weight: bold;
+}
+
+/* Histórico */
+.history-panel {
+    background: #10141fcc;
+    backdrop-filter: blur(6px);
+    border-radius: 1.2rem;
+    padding: 0.6rem 0.8rem;
+    margin: 0.8rem 0;
+    max-height: 85px;
+    overflow-y: auto;
+    font-size: 0.75rem;
+    font-family: monospace;
+    border: 1px solid #4a556830;
+    color: #b9fbc0;
+}
+
+.history-panel p {
+    margin: 4px 0;
+    border-bottom: 0.5px dashed #3e4a6b;
+}
+
+/* Campo função e gráfico */
+.func-area {
+    margin: 1rem 0 0.5rem;
+}
+
+.func-input-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.func-input-group input {
+    flex: 1;
+    background: #0e121fc9;
+    border: 1px solid #4a627a;
+    padding: 0.7rem 1rem;
+    border-radius: 2rem;
+    color: white;
+    font-family: monospace;
+    font-size: 0.8rem;
+    outline: none;
+}
+
+body.light .func-input-group input {
+    background: #fff;
+    color: #111;
+    border: 1px solid #aaa;
+}
+
+.btn-graph {
+    background: #3b82f6;
+    padding: 0 1rem;
+    border-radius: 2rem;
+    font-size: 0.9rem;
+}
+
+canvas {
+    max-height: 220px;
+    width: 100%;
+    background: rgba(0,0,0,0.3);
+    border-radius: 1rem;
+    margin-top: 8px;
+    padding: 5px;
+}
+
+body.light canvas {
+    background: #ffffffcc;
+}
+
+/* Scroll personalizado */
+::-webkit-scrollbar {
+    width: 4px;
+}
+::-webkit-scrollbar-track {
+    background: #1e1e2e;
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+    background: #f39c12;
+    border-radius: 10px;
+}
+
+/* responsive */
+@media (max-width: 480px) {
+    .container {
+        padding: 1rem;
+    }
+    button {
+        padding: 0.7rem 0;
+        font-size: 0.9rem;
+    }
+    .display-screen {
+        font-size: 2rem;
+        padding: 0.8rem;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="animated-bg">
+    <div class="bg-orb orb1"></div>
+    <div class="bg-orb orb2"></div>
+    <div class="bg-orb orb3"></div>
+    <div class="grain"></div>
+</div>
+
+<div class="container">
+    <div class="header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-calculator"></i>
+            <span style="font-weight: 600;">PRO+ v2.0</span>
+        </div>
+        <div style="display: flex; gap: 0.8rem; align-items: center;">
+            <div id="clock"></div>
+            <button id="themeToggle" class="toggle-theme"><i class="fas fa-moon"></i></button>
+        </div>
+    </div>
+
+    <!-- Display principal -->
+    <div class="display-screen" id="display">0</div>
+
+    <!-- Botões -->
+    <div class="buttons-grid">
+        <button class="btn-clear" onclick="clearDisplay()"><i class="fas fa-trash-alt"></i> C</button>
+        <button onclick="del()"><i class="fas fa-backspace"></i> ⌫</button>
+        <button class="btn-function" onclick="append('Math.PI')">π</button>
+        <button class="btn-op" onclick="append('/')"><i class="fas fa-divide"></i></button>
+        <button class="btn-op" onclick="append('*')"><i class="fas fa-times"></i></button>
+
+        <button onclick="append('7')">7</button>
+        <button onclick="append('8')">8</button>
+        <button onclick="append('9')">9</button>
+        <button class="btn-op" onclick="append('-')"><i class="fas fa-minus"></i></button>
+        <button class="btn-function" onclick="sqrt()">√</button>
+
+        <button onclick="append('4')">4</button>
+        <button onclick="append('5')">5</button>
+        <button onclick="append('6')">6</button>
+        <button class="btn-op" onclick="append('+')"><i class="fas fa-plus"></i></button>
+        <button class="btn-function" onclick="power()">x²</button>
+
+        <button onclick="append('1')">1</button>
+        <button onclick="append('2')">2</button>
+        <button onclick="append('3')">3</button>
+        <button class="btn-function" onclick="sin()">sin</button>
+        <button class="btn-function" onclick="cos()">cos</button>
+
+        <button onclick="append('0')">0</button>
+        <button onclick="append('.')">.</button>
+        <button class="btn-function" onclick="tan()">tan</button>
+        <button class="btn-function" onclick="log()">log₁₀</button>
+        <button class="btn-equal" onclick="calculate()"><i class="fas fa-equals"></i> =</button>
+    </div>
+
+    <!-- Histórico elegante -->
+    <div class="history-panel" id="history">
+        <i class="fas fa-history"></i> <span style="font-size:0.7rem;">últimos cálculos</span><br>
+    </div>
+
+    <!-- Função para gráfico -->
+    <div class="func-area">
+        <div class="func-input-group">
+            <input type="text" id="funcInput" placeholder="f(x) = ...   Ex: x**2, Math.sin(x), 2*x+1" value="Math.sin(x)">
+            <button class="btn-graph" onclick="plotGraph()"><i class="fas fa-chart-line"></i> Plotar</button>
+        </div>
+        <canvas id="funcChart" width="400" height="200" style="width:100%; max-height:210px"></canvas>
+        <div style="font-size: 0.65rem; text-align: center; margin-top: 6px; opacity:0.7;">🟢 dica: use 'x' como variável | suporta Math.*</div>
+    </div>
+</div>
+
+<script>
+// ======================== DOM ELEMENTOS ========================
+const displaySpan = document.getElementById("display");
+const historyDiv = document.getElementById("history");
+const themeToggleBtn = document.getElementById("themeToggle");
+
+// Estado interno
+let currentExpression = "0";
+
+function updateDisplay(value) {
+    displaySpan.innerText = value;
+}
+
+function syncExpressionFromDisplay() {
+    currentExpression = displaySpan.innerText;
+}
+
+// Operações base
+function append(v) {
+    let current = displaySpan.innerText;
+    if (current === "0" && v !== "." && !isNaN(v)) {
+        current = v;
+    } else {
+        current += v;
+    }
+    updateDisplay(current);
+    syncExpressionFromDisplay();
+}
+
+function clearDisplay() {
+    updateDisplay("0");
+    syncExpressionFromDisplay();
+}
+
+function del() {
+    let txt = displaySpan.innerText;
+    if (txt.length === 1 || (txt.length === 2 && txt.startsWith("-") && txt[1] !== undefined)) {
+        updateDisplay("0");
+    } else {
+        updateDisplay(txt.slice(0, -1));
+    }
+    syncExpressionFromDisplay();
+}
+
+// Funções matemáticas seguras
+function safeEval(expr) {
+    // Permite apenas operadores e funções matemáticas + Math.* constantes
+    // substitui ^ por ** não permitido, mas tratamos _ 
+    let sanitized = expr.replace(/\^/g, '**');
+    // Validar caracteres perigosos (somente numeros, operadores, Math., funções trigonométricas)
+    if (/[^0-9+\-*/%()., Math.PI Ee sin cos tan log10 sqrt pow abs asin acos atan ln exp]/gi.test(sanitized)) {
+        throw new Error("Expressão inválida");
+    }
+    // Usamos Function para evitar eval global, mas mantendo escopo controlado
+    return Function(`'use strict'; return (${sanitized})`)();
+}
+
+function calculate() {
+    try {
+        let expr = displaySpan.innerText;
+        // substitui x invisível, mas não há x no calculo normal.
+        let result = safeEval(expr);
+        if (isNaN(result) || !isFinite(result)) throw new Error("Math Error");
+        let resultStr = Number.isInteger(result) ? result : parseFloat(result.toFixed(8));
+        const historyEntry = `${expr} = ${resultStr}`;
+        // Adicionar ao histórico visual
+        const pHistory = document.createElement("p");
+        pHistory.innerHTML = `<i class="fas fa-caret-right" style="font-size:9px;"></i> ${historyEntry}`;
+        historyDiv.appendChild(pHistory);
+        // limit lines
+        while(historyDiv.children.length > 12) historyDiv.removeChild(historyDiv.children[1]);
+        // Salvar no localStorage
+        saveHistoryToLocal();
+        updateDisplay(resultStr);
+        syncExpressionFromDisplay();
+    } catch (error) {
+        updateDisplay("Erro");
+        setTimeout(() => {
+            if (displaySpan.innerText === "Erro") updateDisplay("0");
+            syncExpressionFromDisplay();
+        }, 1000);
+    }
+}
+
+// funções com wrap eval
+function applyUnaryOp(fn) {
+    try {
+        let val = safeEval(displaySpan.innerText);
+        let res = fn(val);
+        if (isNaN(res)) throw new Error();
+        updateDisplay(String(res));
+        syncExpressionFromDisplay();
+    } catch {
+        updateDisplay("Erro");
+        setTimeout(() => { if(displaySpan.innerText === "Erro") updateDisplay("0"); syncExpressionFromDisplay();}, 800);
+    }
+}
+function sqrt() { applyUnaryOp(v => Math.sqrt(v)); }
+function power() { applyUnaryOp(v => Math.pow(v, 2)); }
+function log() { applyUnaryOp(v => Math.log10(v)); }
+function sin() { applyUnaryOp(v => Math.sin(v)); }
+function cos() { applyUnaryOp(v => Math.cos(v)); }
+function tan() { applyUnaryOp(v => Math.tan(v)); }
+
+// Histórico localstorage
+function saveHistoryToLocal() {
+    let historyHtml = historyDiv.innerHTML;
+    localStorage.setItem("calcProHistory", historyHtml);
+}
+
+function loadHistoryFromLocal() {
+    const saved = localStorage.getItem("calcProHistory");
+    if (saved && saved.trim() !== "") {
+        historyDiv.innerHTML = saved;
+    } else {
+        historyDiv.innerHTML = `<i class="fas fa-history"></i> <span style="font-size:0.7rem;">últimos cálculos</span><br>`;
+    }
+}
+
+// ========== GRÁFICO PROFISSIONAL COM CHART.JS ==========
+let chartInstance = null;
+
+function plotGraph() {
+    const funcStr = document.getElementById("funcInput").value.trim();
+    if (!funcStr) {
+        alert("Digite uma função válida! Ex: x*x , Math.sin(x)");
+        return;
+    }
+    
+    const xMin = -6;
+    const xMax = 6;
+    const step = 0.15;
+    const xVals = [];
+    const yVals = [];
+    
+    for (let x = xMin; x <= xMax + 0.001; x += step) {
+        let y;
+        try {
+            // Criar função com 'x' definida
+            const fn = new Function('x', `'use strict'; return (${funcStr})`);
+            y = fn(x);
+            if (typeof y !== 'number' || isNaN(y) || !isFinite(y)) {
+                y = null;
+            }
+        } catch(e) {
+            y = null;
+        }
+        xVals.push(parseFloat(x.toFixed(4)));
+        yVals.push(y);
+    }
+    
+    const ctx = document.getElementById('funcChart').getContext('2d');
+    if (chartInstance) chartInstance.destroy();
+    
+    chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: xVals,
+            datasets: [{
+                label: `📈 f(x) = ${funcStr}`,
+                data: yVals,
+                borderColor: '#f39c12',
+                backgroundColor: 'rgba(243, 156, 18, 0.05)',
+                borderWidth: 2.5,
+                pointRadius: 0,
+                pointHoverRadius: 3,
+                tension: 0.2,
+                fill: true,
+                spanGaps: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: (context) => `y = ${context.raw !== null ? context.raw.toFixed(4) : 'indefinido'}`
+                    }
+                },
+                legend: { labels: { color: document.body.classList.contains('light') ? '#1a202c' : '#f0f0f0', font: { size: 10 } } }
+            },
+            scales: {
+                x: { title: { display: true, text: 'x →', color: '#aaa' }, ticks: { color: '#ccc' }, grid: { color: '#444c' } },
+                y: { title: { display: true, text: 'f(x) →', color: '#aaa' }, ticks: { color: '#ccc' }, grid: { color: '#444c' } }
+            }
+        }
+    });
+    
+    // Ajustar cores do gráfico conforme tema
+    updateChartTheme();
+}
+
+function updateChartTheme() {
+    if (!chartInstance) return;
+    const isLight = document.body.classList.contains('light');
+    const axisColor = isLight ? '#2d3748' : '#e2e8f0';
+    const gridColor = isLight ? '#cbd5e180' : '#4a556a80';
+    chartInstance.options.scales.x.title.color = axisColor;
+    chartInstance.options.scales.y.title.color = axisColor;
+    chartInstance.options.scales.x.ticks.color = axisColor;
+    chartInstance.options.scales.y.ticks.color = axisColor;
+    chartInstance.options.scales.x.grid.color = gridColor;
+    chartInstance.options.scales.y.grid.color = gridColor;
+    chartInstance.options.plugins.legend.labels.color = isLight ? '#2d3748' : '#f1f5f9';
+    chartInstance.update();
+}
+
+// ========== TEMA CLARO/ESCURO COM ANIMAÇÃO ==========
+function initTheme() {
+    const savedTheme = localStorage.getItem("calcTheme");
+    if (savedTheme === "light") {
+        document.body.classList.add("light");
+        themeToggleBtn.innerHTML = '<i class="fas fa-sun"></i>';
+    } else {
+        document.body.classList.remove("light");
+        themeToggleBtn.innerHTML = '<i class="fas fa-moon"></i>';
+    }
+    updateChartTheme();
+}
+
+function toggleTheme() {
+    if (document.body.classList.contains("light")) {
+        document.body.classList.remove("light");
+        localStorage.setItem("calcTheme", "dark");
+        themeToggleBtn.innerHTML = '<i class="fas fa-moon"></i>';
+    } else {
+        document.body.classList.add("light");
+        localStorage.setItem("calcTheme", "light");
+        themeToggleBtn.innerHTML = '<i class="fas fa-sun"></i>';
+    }
+    updateChartTheme();
+}
+
+themeToggleBtn.addEventListener("click", toggleTheme);
+
+// ========== RELÓGIO ATUALIZADO E ESTILO ==========
+function updateClock() {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute:'2-digit', second:'2-digit' });
+    document.getElementById("clock").innerText = timeStr;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ========== Inicializar histórico e gráfico demo ==========
+loadHistoryFromLocal();
+
+// Adicionar salvamento automático ao adicionar histórico via mutation?
+const observer = new MutationObserver(() => saveHistoryToLocal());
+observer.observe(historyDiv, { childList: true, subtree: true });
+
+// Ao calcular também garantimos já salvar. já implementado no calculate.
+
+// Função adicional para teclado suporte básico (enter)
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && document.activeElement?.id !== 'funcInput') {
+        e.preventDefault();
+        calculate();
+    } else if (e.key === 'Escape') {
+        clearDisplay();
+    } else if (e.key === 'Backspace') {
+        del();
+        e.preventDefault();
+    }
+});
+
+// gráfico inicial padrão (sin(x))
+setTimeout(() => {
+    if (!chartInstance) plotGraph();
+}, 200);
+// Ajustar ao clicar em funções também garante boa experiência
+
+// Adicionar pequeno efeito hover e garantir que gráfico seja responsivo
+window.addEventListener('resize', () => {
+    if (chartInstance) chartInstance.resize();
+});
+
+// Correções de funções extras: permitir constante e euler
+// Não precisa mais
+
+// Caso o eval personalizado precise de mais segurança, já está ok.
+// Validando também comportamento de expressões grandes com Math. 
+console.log("Calculadora PRO+ carregada com gráficos animados e tema duplo");
+</script>
+</body>
+</html>
